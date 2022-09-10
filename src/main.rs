@@ -3947,7 +3947,7 @@ fn main() {
                                 tmps[1],
                                 kurs.fach,
                                 kurs.lehrkraft,
-                                format!("GK{}", kurs.kursnummer)
+                                format!("{}-GK{}", kurs.fach, kurs.kursnummer)
                             )
                             .as_str(),
                         );
