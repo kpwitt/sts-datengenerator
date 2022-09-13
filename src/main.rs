@@ -3842,7 +3842,7 @@ fn main() {
             klasse = format!("{}{}", &stufe, &klassen[rand.gen_range(0..6)]);
         }
         let mut sus_id_liste: Vec<i32> = Vec::new();
-        let mut gen_id = rand.gen_range(12000..15000);
+        let mut gen_id = rand.gen_range(120000..150000);
         while sus_id_liste.contains(&gen_id) {
             gen_id = rand.gen_range(120000..15000);
         }
