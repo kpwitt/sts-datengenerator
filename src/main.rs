@@ -1,4 +1,5 @@
 use rand::Rng;
+use substring::Substring;
 use std::fs;
 
 #[derive(Debug)]
@@ -7,6 +8,12 @@ struct Kurs {
     klasse: String,
     fach: String,
     kursnummer: u32,
+}
+
+#[derive(Debug, Clone)]
+struct Fachschaft {
+    fach: String,
+    lehrkräfte: Vec<String>,
 }
 
 fn main() {
@@ -3805,8 +3812,13 @@ fn main() {
         "Dorothee",
         "Josefine",
     ];
+    let hauptfächer = ["D", "E", "M"];
+    let nebenfaecher = [
+        "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KL", "KU", "L7", "MU", "PH", "PK", "PS", "SN",
+        "SP",
+    ];
     let faecher = [
-        "BI", "CH", "D", "E", "EK", "F7", "GE", "IF", "I0", "KL", "KU", "L7", "M", "MU", "PH",
+        "D", "E", "M", "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KL", "KU", "L7", "MU", "PH",
         "PK", "PS", "SN", "SP",
     ];
     let stufen = ["5", "6", "7", "8", "9", "EF", "Q1", "Q2"];
@@ -3847,7 +3859,13 @@ fn main() {
             .as_str(),
         );
     }
-
+    let mut fachschaften: Vec<Fachschaft> = Vec::new();
+    for schulfach in faecher {
+        fachschaften.push(Fachschaft {
+            fach: String::from(schulfach),
+            lehrkräfte: Vec::new(),
+        })
+    }
     //Headerformat: firstname;lastname;idnumber;username;fakultas;email
     let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
     for x in 1..anzahl_lul {
@@ -3860,33 +3878,29 @@ fn main() {
             nachname.to_lowercase()
         );
         let fach1 = faecher[rand.gen_range(0..faecher.len())];
-        let fach2 = faecher[rand.gen_range(0..faecher.len())];
+        let mut fach2 = faecher[rand.gen_range(0..faecher.len())];
+        while fach1 == fach2 {
+            fach2 = faecher[rand.gen_range(0..faecher.len())];
+        }
         let fakultas = format!("{},{}", fach1, fach2);
-        let kv = &vorname[..vorname
-            .char_indices()
-            .nth(if vorname.len() <= 3 {
-                vorname.len() - 1
-            } else {
-                3
-            })
-            .unwrap()
-            .0];
-        let kn = &nachname[..nachname
-            .char_indices()
-            .nth(if nachname.len() <= 3 {
-                nachname.len() - 1
-            } else {
-                3
-            })
-            .unwrap()
-            .0];
+        let kv = vorname.substring(0, 3);
+        let kn = nachname.substring(0, 3);
+        let kuerzel = format!("{}{}{}", &kv, &kn, rand.gen_range(0..34));
+        for fachschaft in &mut fachschaften {
+            if fachschaft.fach == fach1 {
+                fachschaft.lehrkräfte.push(kuerzel.clone());
+            }
+            if fachschaft.fach == fach2 {
+                fachschaft.lehrkräfte.push(kuerzel.clone());
+            }
+        }
         lehrkraft.push_str(
             format!(
                 "{};{};{};{};{};{}\n",
                 vorname,
                 nachname,
                 x,
-                format!("{}{}{}", &kv, &kn, rand.gen_range(0..34)),
+                kuerzel,
                 fakultas.as_str(),
                 mail.as_str()
             )
@@ -3899,28 +3913,40 @@ fn main() {
         for klasse in klassen {
             for _ in 0..8 {
                 let fach = faecher[rand.gen_range(0..faecher.len())];
-                let lehrer = get_random_lehrer(&fach, &lehrkraft.as_str());
-                let k = Kurs {
-                    lehrkraft: lehrer,
-                    klasse: format!("{}{}", stufe, klasse),
-                    fach: String::from(fach),
-                    kursnummer: 0,
-                };
-                kursliste.push(k);
+                let index = get_fachschaft_by_fach(&fach, &fachschaften);
+                if index > 0 {
+                    let fachschaft = fachschaften
+                        .get(index as usize)
+                        .expect("Fachschaft nicht gefunden");
+                    let lehrer = get_random_lehrer(&fach, fachschaft);
+                    let k = Kurs {
+                        lehrkraft: lehrer,
+                        klasse: format!("{}{}", stufe, klasse),
+                        fach: String::from(fach),
+                        kursnummer: 0,
+                    };
+                    kursliste.push(k);
+                }
             }
         }
     }
     for stufe in ["EF", "Q1", "Q2"] {
         for fach in faecher {
             for x in 0..rand.gen_range(0..7) {
-                let lehrer = get_random_lehrer(fach, &lehrkraft.as_str());
-                let k = Kurs {
-                    lehrkraft: lehrer,
-                    fach: String::from(fach),
-                    klasse: String::from(stufe),
-                    kursnummer: x,
-                };
-                kursliste.push(k);
+                let index = get_fachschaft_by_fach(&fach, &fachschaften);
+                if index > 0 {
+                    let fachschaft = fachschaften
+                        .get(index as usize)
+                        .expect("Fachschaft nicht gefunden");
+                    let lehrer = get_random_lehrer(&fach, fachschaft);
+                    let k = Kurs {
+                        lehrkraft: lehrer,
+                        fach: String::from(fach),
+                        klasse: String::from(stufe),
+                        kursnummer: x,
+                    };
+                    kursliste.push(k);
+                }
             }
         }
     }
@@ -3979,21 +4005,29 @@ fn main() {
     }
 }
 
-fn get_random_lehrer(fach: &str, luls: &str) -> String {
-    let mut fachlehrer: Vec<&str> = Vec::new();
-    for line in luls.lines() {
-        let lt: Vec<&str> = line.split(';').collect();
-        if lt[4].contains(&fach) {
-            fachlehrer.push(line);
+fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
+    for x in 0..fachschaften.len() {
+        let fachschaft = match fachschaften.get(x) {
+            Some(f) => f,
+            None => return -1,
+        };
+        if fach == fachschaft.fach {
+            return x as i32;
         }
+    }
+    return -1;
+}
+
+fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
+    let mut fachlehrer: Vec<&str> = Vec::new();
+    for line in &luls.lehrkräfte {
+        fachlehrer.push(line.as_str());
     }
     assert!(
         fachlehrer.len() > 0,
         "kein Lehrer für Fach {} gefunden",
         String::from(fach)
     );
-    let random_lul: Vec<&str> = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())]
-        .split(';')
-        .collect();
-    return String::from(random_lul[3]);
+    let random_lul= fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
+    return String::from(random_lul);
 }
