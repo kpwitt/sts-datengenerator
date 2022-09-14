@@ -1,6 +1,6 @@
 use rand::Rng;
-use substring::Substring;
 use std::fs;
+use substring::Substring;
 
 #[derive(Debug)]
 struct Kurs {
@@ -3814,12 +3814,11 @@ fn main() {
     ];
     let hauptfächer = ["D", "E", "M"];
     let nebenfaecher = [
-        "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KL", "KU", "L7", "MU", "PH", "PK", "PS", "SN",
-        "SP",
+        "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KU", "L7", "MU", "PH", "PK", "PS", "SN", "SP",
     ];
     let faecher = [
-        "D", "E", "M", "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KL", "KU", "L7", "MU", "PH",
-        "PK", "PS", "SN", "SP",
+        "D", "E", "M", "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KU", "L7", "MU", "PH", "PK",
+        "PS", "SN", "SP",
     ];
     let stufen = ["5", "6", "7", "8", "9", "EF", "Q1", "Q2"];
     let klassen = ["a", "b", "c", "d", "e", "f"];
@@ -3911,8 +3910,24 @@ fn main() {
     let mut kursliste: Vec<Kurs> = Vec::new();
     for stufe in ["5", "6", "7", "8", "9"] {
         for klasse in klassen {
-            for _ in 0..8 {
-                let fach = faecher[rand.gen_range(0..faecher.len())];
+            for hautpfach in hauptfächer{
+                let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
+                if index > 0 {
+                    let fachschaft = fachschaften
+                        .get(index as usize)
+                        .expect("Fachschaft nicht gefunden");
+                    let lehrer = get_random_lehrer(&hautpfach, fachschaft);
+                    let k = Kurs {
+                        lehrkraft: lehrer,
+                        klasse: format!("{}{}", stufe, klasse),
+                        fach: String::from(hautpfach),
+                        kursnummer: 0,
+                    };
+                    kursliste.push(k);
+                }
+            }
+            for _ in 0..6 {
+                let fach = nebenfaecher[rand.gen_range(0..nebenfaecher.len())];
                 let index = get_fachschaft_by_fach(&fach, &fachschaften);
                 if index > 0 {
                     let fachschaft = fachschaften
@@ -3931,8 +3946,26 @@ fn main() {
         }
     }
     for stufe in ["EF", "Q1", "Q2"] {
-        for fach in faecher {
-            for x in 0..rand.gen_range(0..7) {
+        for hautpfach in hauptfächer{
+            let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
+            if index > 0 {
+                let fachschaft = fachschaften
+                    .get(index as usize)
+                    .expect("Fachschaft nicht gefunden");
+                let lehrer = get_random_lehrer(&hautpfach, fachschaft);
+                let k = Kurs {
+                    lehrkraft: lehrer,
+                    klasse: format!("{}", stufe),
+                    fach: String::from(hautpfach),
+                    kursnummer: 0,
+                };
+                kursliste.push(k);
+            }
+        }
+
+
+        for fach in nebenfaecher {
+            for x in 0..rand.gen_range(4..8) {
                 let index = get_fachschaft_by_fach(&fach, &fachschaften);
                 if index > 0 {
                     let fachschaft = fachschaften
@@ -4028,6 +4061,6 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
         "kein Lehrer für Fach {} gefunden",
         String::from(fach)
     );
-    let random_lul= fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
+    let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
     return String::from(random_lul);
 }
