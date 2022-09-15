@@ -3829,6 +3829,7 @@ fn main() {
     
     //Headerformat: Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse
     let mut schueler = String::from("Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse\n");
+    let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail");
     let mut sus_id_liste: Vec<i32> = Vec::new();
     println!("Schüler:innen werden generiert");
     for _ in 1..anzahl_sus {
@@ -3861,7 +3862,9 @@ fn main() {
             )
             .as_str(),
         );
+        aixsus.push_str(format!("{};{};{}\n",gen_id,format!("{}{}{}", vorname.substring(0, 3), nachname.substring(0, 3), rand.gen_range(0..34)).to_uppercase(),mail).as_str());
     }
+
     let mut fachschaften: Vec<Fachschaft> = Vec::new();
     for schulfach in faecher {
         fachschaften.push(Fachschaft {
@@ -4048,6 +4051,10 @@ fn main() {
         Err(_) => panic!("Fehler beim schreiben von lul.csv"),
     }
     match fs::write("./kurse.csv", kurse) {
+        Ok(_) => {}
+        Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+    }
+    match fs::write("./AlleSchueler_aix.csv", aixsus) {
         Ok(_) => {}
         Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
     }
