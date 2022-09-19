@@ -4,17 +4,65 @@ use std::time::SystemTime;
 use substring::Substring;
 
 #[derive(Debug)]
+struct Schule {
+    anzahl_lul: u32,
+    kurse: Vec<Kurs>,
+    lul: Vec<LuL>,
+    fachschaften: Vec<Fachschaft>,
+    klassen: Vec<Klasse>,
+}
+
+impl Schule {
+    fn new(max_lul: u32) -> Self {
+        Self {
+            anzahl_lul: max_lul,
+            kurse: Vec::new(),
+            lul:Vec::new(),
+            fachschaften: Vec::new(),
+            klassen: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug)]
 struct Kurs {
     lehrkraft: String,
     klasse: String,
     fach: String,
     kursnummer: u32,
+    max_sus: u8,
 }
 
 #[derive(Debug, Clone)]
 struct Fachschaft {
     fach: String,
     lehrkräfte: Vec<String>,
+}
+
+#[derive(Debug)]
+struct SuS {
+    vorname: String,
+    nachname: String,
+    id: u32,
+    username: String,
+    mail: String,
+    klasse: String,
+}
+
+#[derive(Debug)]
+struct LuL {
+    vorname: String,
+    nachname: String,
+    id: u32,
+    kuerzel: String,
+    mail: String,
+}
+
+#[derive(Debug)]
+struct Klasse {
+    bezeichnung: String,
+    max_sus: u32,
+    sus: Vec<SuS>,
 }
 
 fn main() {
@@ -3821,49 +3869,20 @@ fn main() {
         "D", "E", "M", "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KU", "L7", "MU", "PH", "PK",
         "PS", "SN", "SP",
     ];
+    let mut schule = Schule::new(anzahl_lul);
+    generiere_klassen(&mut schule);
+    generiere_sus(&mut schule, &vornamen, &nachnamen);
+
     let stufen = ["5", "6", "7", "8", "9", "EF", "Q1", "Q2"];
     let klassen = ["a", "b", "c", "d", "e", "f"];
     let mut rand = rand::thread_rng();
     let startzeit = SystemTime::now();
     println!("Starte Generiung der Daten");
-    
+
     //Headerformat: Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse
     let mut schueler = String::from("Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse\n");
     let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail");
-    let mut sus_id_liste: Vec<i32> = Vec::new();
-    println!("Schüler:innen werden generiert");
-    for _ in 1..anzahl_sus {
-        let nachname = nachnamen[rand.gen_range(0..nachnamen.len())];
-        let vorname = vornamen[rand.gen_range(0..vornamen.len())];
-        let mail = format!(
-            "{}.{}@meine.schule",
-            vorname.to_lowercase(),
-            nachname.to_lowercase()
-        );
-        let stufenindex = rand.gen_range(0..stufen.len());
-        let stufe = stufen[stufenindex];
-        let mut klasse = String::from(stufe);
-        if stufenindex < 5 {
-            klasse = format!("{}{}", &stufe, &klassen[rand.gen_range(0..6)]);
-        }
-        let mut gen_id = rand.gen_range(120000..150000);
-        while sus_id_liste.contains(&gen_id) {
-            gen_id = rand.gen_range(120000..150000);
-        }
-        sus_id_liste.push(gen_id);
-        schueler.push_str(
-            format!(
-                "{};{};{};{};{}\n",
-                vorname,
-                nachname,
-                gen_id,
-                mail.as_str(),
-                klasse.as_str()
-            )
-            .as_str(),
-        );
-        aixsus.push_str(format!("{};{};{}\n",gen_id,format!("{}{}{}", vorname.substring(0, 3), nachname.substring(0, 3), rand.gen_range(0..34)).to_uppercase(),mail).as_str());
-    }
+    println!("Schüler:innen werden generiert");    
 
     let mut fachschaften: Vec<Fachschaft> = Vec::new();
     for schulfach in faecher {
@@ -3872,7 +3891,7 @@ fn main() {
             lehrkräfte: Vec::new(),
         })
     }
-    println!("{} Schüler:innen generiert",schueler.matches('\n').count());
+    println!("{} Schüler:innen generiert", schueler.matches('\n').count());
 
     //Headerformat: firstname;lastname;idnumber;username;fakultas;email
     let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
@@ -3916,14 +3935,14 @@ fn main() {
             .as_str(),
         );
     }
-    println!("{} Lehrer:innen generiert",lehrkraft.matches('\n').count());
+    println!("{} Lehrer:innen generiert", lehrkraft.matches('\n').count());
 
-    let mut kurscount=0;
+    let mut kurscount = 0;
     let mut kursliste: Vec<Kurs> = Vec::new();
     println!("Unterstufenkurse werden generiert");
     for stufe in ["5", "6", "7", "8", "9"] {
         for klasse in klassen {
-            for hautpfach in hauptfächer{
+            for hautpfach in hauptfächer {
                 let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
                 if index > 0 {
                     let fachschaft = fachschaften
@@ -3935,9 +3954,10 @@ fn main() {
                         klasse: format!("{}{}", stufe, klasse),
                         fach: String::from(hautpfach),
                         kursnummer: 0,
+                        max_sus: rand.gen_range(25..30),
                     };
                     kursliste.push(k);
-                    kurscount+=1;
+                    kurscount += 1;
                 }
             }
             for _ in 0..6 {
@@ -3953,18 +3973,19 @@ fn main() {
                         klasse: format!("{}{}", stufe, klasse),
                         fach: String::from(fach),
                         kursnummer: 0,
+                        max_sus: rand.gen_range(25..30),
                     };
                     kursliste.push(k);
-                    kurscount+=1;
+                    kurscount += 1;
                 }
             }
         }
     }
-    
+
     println!("Oberstufenkurse werden generiert");
     //Oberstufe
     for stufe in ["EF", "Q1", "Q2"] {
-        for hautpfach in hauptfächer{
+        for hautpfach in hauptfächer {
             let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
             if index > 0 {
                 let fachschaft = fachschaften
@@ -3976,9 +3997,10 @@ fn main() {
                     klasse: format!("{}", stufe),
                     fach: String::from(hautpfach),
                     kursnummer: 0,
+                    max_sus: rand.gen_range(15..25),
                 };
                 kursliste.push(k);
-                kurscount+=1;
+                kurscount += 1;
             }
         }
         for fach in nebenfaecher {
@@ -3994,9 +4016,10 @@ fn main() {
                         fach: String::from(fach),
                         klasse: String::from(stufe),
                         kursnummer: x,
+                        max_sus: rand.gen_range(15..25),
                     };
                     kursliste.push(k);
-                    kurscount+=1;
+                    kurscount += 1;
                 }
             }
         }
@@ -4040,7 +4063,7 @@ fn main() {
             }
         }
     }
-    println!("{} Kurse generiert",kurscount);
+    println!("{} Kurse generiert", kurscount);
     println!("Dateien werden geschrieben");
     match fs::write("./sus.csv", schueler) {
         Ok(_) => {}
@@ -4059,7 +4082,71 @@ fn main() {
         Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
     }
     let endzeit = SystemTime::now();
-    println!("Generierung in {}ms",endzeit.duration_since(startzeit).unwrap().as_millis());
+    println!(
+        "Generierung in {}ms",
+        endzeit.duration_since(startzeit).unwrap().as_millis()
+    );
+}
+
+fn generiere_sus(schule: &mut Schule, vornamen: &[&str; 369], nachnamen: &[&str; 3420]) {
+    let mut rand = rand::thread_rng();
+    let mut sus_id_liste: Vec<u32> = Vec::new();
+    for klasse in &mut schule.klassen {
+        // let sus_vec = &mut klasse.sus;
+        for _ in 0..klasse.max_sus {
+            let nachname = nachnamen[rand.gen_range(0..nachnamen.len())];
+            let vorname = vornamen[rand.gen_range(0..vornamen.len())];
+            let mail = format!(
+                "{}.{}@meine.schule",
+                vorname.to_lowercase(),
+                nachname.to_lowercase()
+            );
+            let mut gen_id = rand.gen_range(120000..150000) as u32;
+            while sus_id_liste.contains(&gen_id) {
+                gen_id = rand.gen_range(120000..150000);
+            }
+            sus_id_liste.push(gen_id);
+            let sus = SuS {
+                id: gen_id,
+                klasse: klasse.bezeichnung.clone(),
+                mail,
+                vorname: String::from(vorname),
+                nachname: String::from(nachname),
+                username: format!(
+                    "{}{}{}",
+                    vorname.substring(0, 3),
+                    nachname.substring(0, 3),
+                    rand.gen_range(0..34)
+                ),
+            };        
+            klasse.sus.push(sus);
+            println!("pushed sus");
+        }
+    }
+}
+
+fn generiere_klassen(schule: &mut Schule) {
+    let hauptfächer = ["D", "E", "M"];
+    let nebenfaecher = [
+        "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KU", "L7", "MU", "PH", "PK", "PS", "SN", "SP",
+    ];
+    let faecher = [
+        "D", "E", "M", "BI", "CH", "EK", "F7", "GE", "IF", "I0", "KU", "L7", "MU", "PH", "PK",
+        "PS", "SN", "SP",
+    ];
+    let sek_eins = ["5", "6", "7", "8", "9"];
+    let sek_zwei = ["EF", "Q1", "Q2"];
+    let klassen = ["a", "b", "c", "d", "e", "f"];
+    let mut rand = rand::thread_rng();
+    for stufe in sek_eins {
+        for klasse in klassen {
+            schule.klassen.push(Klasse {
+                bezeichnung: format!("{}{}", stufe, klasse),
+                max_sus: rand.gen_range(25..30),
+                sus: Vec::new(),
+            })
+        }
+    }
 }
 
 fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
