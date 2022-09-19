@@ -3883,7 +3883,12 @@ fn main() {
     let mut schueler = String::from("Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse\n");
     let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail");
     println!("Schüler:innen werden generiert");    
-
+    for klasse in schule.klassen{
+        for sus in klasse.sus{
+            schueler.push_str(format!("{};{};{};{};{}\n",sus.vorname,sus.nachname,sus.id,sus.mail,klasse.bezeichnung).as_str());
+            aixsus.push_str(format!("{}{}{}\n",sus.id,format!("{}{}{}", &sus.vorname, &sus.nachname, rand.gen_range(0..34)).to_uppercase(),sus.mail).as_str());
+        }
+    }
     let mut fachschaften: Vec<Fachschaft> = Vec::new();
     for schulfach in faecher {
         fachschaften.push(Fachschaft {
@@ -3939,48 +3944,48 @@ fn main() {
 
     let mut kurscount = 0;
     let mut kursliste: Vec<Kurs> = Vec::new();
-    println!("Unterstufenkurse werden generiert");
-    for stufe in ["5", "6", "7", "8", "9"] {
-        for klasse in klassen {
-            for hautpfach in hauptfächer {
-                let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
-                if index > 0 {
-                    let fachschaft = fachschaften
-                        .get(index as usize)
-                        .expect("Fachschaft nicht gefunden");
-                    let lehrer = get_random_lehrer(&hautpfach, fachschaft);
-                    let k = Kurs {
-                        lehrkraft: lehrer,
-                        klasse: format!("{}{}", stufe, klasse),
-                        fach: String::from(hautpfach),
-                        kursnummer: 0,
-                        max_sus: rand.gen_range(25..30),
-                    };
-                    kursliste.push(k);
-                    kurscount += 1;
-                }
-            }
-            for _ in 0..6 {
-                let fach = nebenfaecher[rand.gen_range(0..nebenfaecher.len())];
-                let index = get_fachschaft_by_fach(&fach, &fachschaften);
-                if index > 0 {
-                    let fachschaft = fachschaften
-                        .get(index as usize)
-                        .expect("Fachschaft nicht gefunden");
-                    let lehrer = get_random_lehrer(&fach, fachschaft);
-                    let k = Kurs {
-                        lehrkraft: lehrer,
-                        klasse: format!("{}{}", stufe, klasse),
-                        fach: String::from(fach),
-                        kursnummer: 0,
-                        max_sus: rand.gen_range(25..30),
-                    };
-                    kursliste.push(k);
-                    kurscount += 1;
-                }
-            }
-        }
-    }
+    // println!("Unterstufenkurse werden generiert");
+    // for stufe in ["5", "6", "7", "8", "9"] {
+    //     for klasse in klassen {
+    //         for hautpfach in hauptfächer {
+    //             let index = get_fachschaft_by_fach(&hautpfach, &fachschaften);
+    //             if index > 0 {
+    //                 let fachschaft = fachschaften
+    //                     .get(index as usize)
+    //                     .expect("Fachschaft nicht gefunden");
+    //                 let lehrer = get_random_lehrer(&hautpfach, fachschaft);
+    //                 let k = Kurs {
+    //                     lehrkraft: lehrer,
+    //                     klasse: format!("{}{}", stufe, klasse),
+    //                     fach: String::from(hautpfach),
+    //                     kursnummer: 0,
+    //                     max_sus: rand.gen_range(25..30),
+    //                 };
+    //                 kursliste.push(k);
+    //                 kurscount += 1;
+    //             }
+    //         }
+    //         for _ in 0..6 {
+    //             let fach = nebenfaecher[rand.gen_range(0..nebenfaecher.len())];
+    //             let index = get_fachschaft_by_fach(&fach, &fachschaften);
+    //             if index > 0 {
+    //                 let fachschaft = fachschaften
+    //                     .get(index as usize)
+    //                     .expect("Fachschaft nicht gefunden");
+    //                 let lehrer = get_random_lehrer(&fach, fachschaft);
+    //                 let k = Kurs {
+    //                     lehrkraft: lehrer,
+    //                     klasse: format!("{}{}", stufe, klasse),
+    //                     fach: String::from(fach),
+    //                     kursnummer: 0,
+    //                     max_sus: rand.gen_range(25..30),
+    //                 };
+    //                 kursliste.push(k);
+    //                 kurscount += 1;
+    //             }
+    //         }
+    //     }
+    // }
 
     println!("Oberstufenkurse werden generiert");
     //Oberstufe
@@ -4120,7 +4125,6 @@ fn generiere_sus(schule: &mut Schule, vornamen: &[&str; 369], nachnamen: &[&str;
                 ),
             };        
             klasse.sus.push(sus);
-            println!("pushed sus");
         }
     }
 }
