@@ -67,8 +67,12 @@ impl Schule {
                         sus.nachname,
                         kurs.fach,
                         kurs.lehrkraft,
-                        format!("GK-{}", kurs.art),
-                        kurs.kursnummer
+                        kurs.art,
+                        if kurs.art=="PUT"{
+                            format!("{}-{}",kurs.fach,kurs.kursnummer)
+                        }else{
+                            String::from("")
+                        }
                     )
                     .as_str(),
                 );
@@ -3947,10 +3951,10 @@ fn main() {
     // let klassen = ["a", "b", "c", "d", "e", "f"];
     // let mut rand = rand::thread_rng();
     let startzeit = SystemTime::now();
-    println!("Starte Generiung der Daten");
+    println!("========================================\nStarte Generiung der Daten");
     generiere_klassen(&mut schule);
 
-    println!("Schüler:innen werden generiert");
+    println!("Schüler:innen werden generiert...");
     let sustime = SystemTime::now();
     generiere_sus(&mut schule, &vornamen, &nachnamen);
     let mut suscount = 0;
@@ -3967,7 +3971,7 @@ fn main() {
             .as_millis()
     );
 
-    println!("Lehrer:innen werden generiert");
+    println!("Lehrer:innen werden generiert...");
     let lultime = SystemTime::now();
     let mut fachschaften: Vec<Fachschaft> = Vec::new();
     for schulfach in faecher {
@@ -4074,7 +4078,7 @@ fn main() {
     // }
 
     //Headerformat: Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs
-
+    println!("Kurse werden generiert...");
     let kurstime = SystemTime::now();
     generiere_kurse(&mut schule, &hauptfaecher, &nebenfaecher);
     // for kurs in &kursliste {
@@ -4127,11 +4131,7 @@ fn main() {
         "Dateien in {}ms geschrieben",
         filetime.duration_since(startzeit).unwrap().as_millis()
     );
-    let endzeit = SystemTime::now();
-    println!(
-        "Generierung in {}ms",
-        endzeit.duration_since(startzeit).unwrap().as_millis()
-    );
+    println!("Generierung beendet\n========================================");
 }
 
 fn generiere_kurse(schule: &mut Schule, hauptfaecher: &[&str; 3], nebenfaecher: &[&str; 15]) {
