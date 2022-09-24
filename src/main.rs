@@ -67,7 +67,7 @@ impl Schule {
                         sus.nachname,
                         kurs.fach,
                         kurs.lehrkraft,
-                        format!("GK-{}",kurs.art),
+                        format!("GK-{}", kurs.art),
                         kurs.kursnummer
                     )
                     .as_str(),
@@ -3953,9 +3953,14 @@ fn main() {
     println!("Schüler:innen werden generiert");
     let sustime = SystemTime::now();
     generiere_sus(&mut schule, &vornamen, &nachnamen);
+    let mut suscount = 0;
+    for klassen in &schule.klassen {
+        suscount += klassen.max_sus;
+    }
+
     println!(
         "{} Schüler:innen in {}ms generiert",
-        schule.suscount,
+        suscount,
         SystemTime::now()
             .duration_since(sustime)
             .unwrap()
@@ -4164,7 +4169,7 @@ fn generiere_kurse(schule: &mut Schule, hauptfaecher: &[&str; 3], nebenfaecher: 
                         sus: || -> Vec<SuS> {
                             let mut svec: Vec<SuS> = Vec::new();
                             for _ in 0..m_sus {
-                                if stufen_sus.len()==0{
+                                if stufen_sus.len() == 0 {
                                     return svec;
                                 }
                                 if stufen_sus.len() > m_sus {
@@ -4224,7 +4229,7 @@ fn generiere_kurse(schule: &mut Schule, hauptfaecher: &[&str; 3], nebenfaecher: 
                             sus: || -> Vec<SuS> {
                                 let mut svec: Vec<SuS> = Vec::new();
                                 for _ in 0..m_sus {
-                                    if stufen_sus.len()==0{
+                                    if stufen_sus.len() == 0 {
                                         return svec;
                                     }
                                     if stufen_sus.len() > m_sus {
