@@ -3835,9 +3835,11 @@ impl Schule {
     fn exportiere(&mut self) {
         //Header-Strings
         let mut schueler = String::from("Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse\n");
-        let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail");
+        let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
         let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
         let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs\n");
+        let mut eltern=String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
+        let mut zweitaccounts=String::from("Interne ID-Nummer\n");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
@@ -3849,6 +3851,10 @@ impl Schule {
                     .as_str(),
                 );
                 aixsus.push_str(format!("{};{};{}\n", sus.id, sus.username, sus.mail).as_str());
+                if sus.elternmail!=""{
+                    eltern.push_str(format!("{};{};{};{}\n",klasse.bezeichnung,sus.nachname,sus.vorname,sus.elternmail).as_str());
+                    zweitaccounts.push_str(format!("{}\n",sus.id).as_str());
+                }
             }
         }
 
@@ -3896,6 +3902,14 @@ impl Schule {
             Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
         }
         match fs::write("./AlleSchueler_aix.csv", aixsus) {
+            Ok(_) => {}
+            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+        }
+        match fs::write("./eltern.csv", eltern) {
+            Ok(_) => {}
+            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+        }
+        match fs::write("./zweitaccounts.csv", zweitaccounts) {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
         }
@@ -4085,6 +4099,15 @@ impl Schule {
                         nachname.substring(0, 3),
                         rand.gen_range(0..34)
                     ),
+                    elternmail: if rand.gen_range(0..100) < 4 {
+                        format!(
+                            "{}.{}@eltern.meine.schule",
+                            vorname.to_lowercase(),
+                            nachname.to_lowercase()
+                        )
+                    } else {
+                        String::from("")
+                    },
                 };
                 klasse.sus.push(sus);
                 self.suscount += klasse.max_sus;
@@ -4138,6 +4161,7 @@ struct SuS {
     id: u32,
     username: String,
     mail: String,
+    elternmail: String,
 }
 
 #[derive(Debug)]
