@@ -1,6 +1,6 @@
 use rand::rngs::ThreadRng;
 use rand::Rng;
-use std::fs;
+use std::{fs,io};
 use std::time::SystemTime;
 use substring::Substring;
 
@@ -4181,6 +4181,34 @@ struct Klasse {
     sus: Vec<SuS>,
 }
 
+fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
+    for x in 0..fachschaften.len() {
+        let fachschaft = match fachschaften.get(x) {
+            Some(f) => f,
+            None => return -1,
+        };
+        if fach == fachschaft.fach {
+            return x as i32;
+        }
+    }
+    return -1;
+}
+
+fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
+    let mut fachlehrer: Vec<&str> = Vec::new();
+    for line in &luls.lehrkräfte {
+        fachlehrer.push(line.as_str());
+    }
+    assert!(
+        fachlehrer.len() > 0,
+        "kein Lehrer für Fach {} gefunden",
+        String::from(fach)
+    );
+    let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
+    return String::from(random_lul);
+
+}
+
 fn main() {
     let anzahl_lul = 160;
     let mut schule = Schule::new(anzahl_lul);
@@ -4244,31 +4272,5 @@ fn main() {
         filetime.duration_since(startzeit).unwrap().as_millis()
     );
     println!("Generierung beendet\n========================================");
-}
-
-fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
-    for x in 0..fachschaften.len() {
-        let fachschaft = match fachschaften.get(x) {
-            Some(f) => f,
-            None => return -1,
-        };
-        if fach == fachschaft.fach {
-            return x as i32;
-        }
-    }
-    return -1;
-}
-
-fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
-    let mut fachlehrer: Vec<&str> = Vec::new();
-    for line in &luls.lehrkräfte {
-        fachlehrer.push(line.as_str());
-    }
-    assert!(
-        fachlehrer.len() > 0,
-        "kein Lehrer für Fach {} gefunden",
-        String::from(fach)
-    );
-    let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
-    return String::from(random_lul);
+    io::stdin().read_line(&mut String::new()).unwrap();
 }
