@@ -1,7 +1,7 @@
 use rand::rngs::ThreadRng;
 use rand::Rng;
-use std::{fs,io};
 use std::time::SystemTime;
+use std::{fs, io};
 use substring::Substring;
 
 const NACHNAMEN: [&str; 3420] = [
@@ -3838,8 +3838,9 @@ impl Schule {
         let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
         let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
         let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs\n");
-        let mut eltern=String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
-        let mut zweitaccounts=String::from("Interne ID-Nummer\n");
+        let mut eltern =
+            String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
+        let mut zweitaccounts = String::from("Interne ID-Nummer\n");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
@@ -3851,9 +3852,15 @@ impl Schule {
                     .as_str(),
                 );
                 aixsus.push_str(format!("{};{};{}\n", sus.id, sus.username, sus.mail).as_str());
-                if sus.elternmail!=""{
-                    eltern.push_str(format!("{};{};{};{}\n",klasse.bezeichnung,sus.nachname,sus.vorname,sus.elternmail).as_str());
-                    zweitaccounts.push_str(format!("{}\n",sus.id).as_str());
+                if !sus.elternmail.is_empty() {
+                    eltern.push_str(
+                        format!(
+                            "{};{};{};{}\n",
+                            klasse.bezeichnung, sus.nachname, sus.vorname, sus.elternmail
+                        )
+                        .as_str(),
+                    );
+                    zweitaccounts.push_str(format!("{}\n", sus.id).as_str());
                 }
             }
         }
@@ -3934,7 +3941,7 @@ impl Schule {
                         art: String::from("PUK"),
                     });
                 } else {
-                    let mut kurscount = 0;
+                    let mut kurscount = 1;
                     let mut stufen_sus = klasse.sus.clone();
                     while !stufen_sus.is_empty() {
                         let m_sus = self.rand.gen_range(17..27);
@@ -3991,7 +3998,7 @@ impl Schule {
                             art: String::from("PUK"),
                         });
                     } else {
-                        let mut kurscount = 0;
+                        let mut kurscount = 1;
                         let mut stufen_sus = klasse.sus.clone();
                         while !stufen_sus.is_empty() {
                             let m_sus = self.rand.gen_range(17..27);
@@ -4206,7 +4213,6 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
     );
     let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
     return String::from(random_lul);
-
 }
 
 fn main() {
