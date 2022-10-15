@@ -3955,7 +3955,7 @@ impl Schule {
                             sus: || -> Vec<SuS> {
                                 let mut svec: Vec<SuS> = Vec::new();
                                 for _ in 0..m_sus {
-                                    if stufen_sus.len() == 0 {
+                                    if stufen_sus.is_empty() {
                                         return svec;
                                     }
                                     if stufen_sus.len() > m_sus {
@@ -3964,7 +3964,7 @@ impl Schule {
                                             .gen_range(0..(stufen_sus.len() - m_sus as usize));
                                         svec.push(stufen_sus.get(sindex).unwrap().clone());
                                         stufen_sus.swap_remove(sindex);
-                                    } else if svec.len() == 0 {
+                                    } else if svec.is_empty() {
                                         svec.append(&mut stufen_sus);
                                     } else {
                                         return svec;
@@ -4012,7 +4012,7 @@ impl Schule {
                                 sus: || -> Vec<SuS> {
                                     let mut svec: Vec<SuS> = Vec::new();
                                     for _ in 0..m_sus {
-                                        if stufen_sus.len() == 0 {
+                                        if stufen_sus.is_empty() {
                                             return svec;
                                         }
                                         if stufen_sus.len() > m_sus {
@@ -4021,7 +4021,7 @@ impl Schule {
                                                 .gen_range(0..(stufen_sus.len() - m_sus as usize));
                                             svec.push(stufen_sus.get(sindex).unwrap().clone());
                                             stufen_sus.swap_remove(sindex);
-                                        } else if svec.len() == 0 {
+                                        } else if svec.is_empty() {
                                             svec.append(&mut stufen_sus);
                                         } else {
                                             return svec;
@@ -4138,7 +4138,7 @@ impl Schule {
         }
         for stufe in sek_zwei {
             self.klassen.push(Klasse {
-                bezeichnung: format!("{}", stufe),
+                bezeichnung: stufe.to_string(),
                 max_sus: rand.gen_range(225..275),
                 sus: Vec::new(),
             });
@@ -4198,7 +4198,7 @@ fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
             return x as i32;
         }
     }
-    return -1;
+    -1
 }
 
 fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
@@ -4207,12 +4207,12 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
         fachlehrer.push(line.as_str());
     }
     assert!(
-        fachlehrer.len() > 0,
+        !fachlehrer.is_empty(),
         "kein Lehrer für Fach {} gefunden",
         String::from(fach)
     );
     let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
-    return String::from(random_lul);
+    String::from(random_lul)
 }
 
 fn main() {
