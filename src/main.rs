@@ -4219,7 +4219,7 @@ fn main() {
     let anzahl_lul = 160;
     let mut schule = Schule::new(anzahl_lul);
     let startzeit = SystemTime::now();
-    println!("========================================\nStarte Generiung der Daten");
+    println!("========================================\nStarte Generierung der Daten");
     schule.generiere_klassen();
 
     println!("Schüler:innen werden generiert...");
