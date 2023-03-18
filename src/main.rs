@@ -4018,7 +4018,7 @@ impl Schule {
                                         if stufen_sus.len() > m_sus {
                                             let sindex = self
                                                 .rand
-                                                .gen_range(0..(stufen_sus.len() - m_sus as usize));
+                                                .gen_range(0..(stufen_sus.len() - m_sus));
                                             svec.push(stufen_sus.get(sindex).unwrap().clone());
                                             stufen_sus.swap_remove(sindex);
                                         } else if svec.is_empty() {
