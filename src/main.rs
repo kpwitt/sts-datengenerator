@@ -3898,27 +3898,27 @@ impl Schule {
 
         match fs::write("./sus.csv", schueler) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von lul.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei lul.csv"),
         }
         match fs::write("./lul.csv", lehrkraft) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von lul.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei lul.csv"),
         }
         match fs::write("./kurse.csv", kurse) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
         match fs::write("./AlleSchueler_aix.csv", aixsus) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
         match fs::write("./eltern.csv", eltern) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
         match fs::write("./zweitaccounts.csv", zweitaccounts) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim schreiben von kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
     }
 
