@@ -4123,7 +4123,7 @@ impl Schule {
     }
 
     fn generiere_klassen(&mut self) {
-        let sek_eins = ["5", "6", "7", "8", "9"];
+        let sek_eins = ["5", "6", "7", "8", "9", "10"];
         let sek_zwei = ["EF", "Q1", "Q2"];
         let klassen = ["a", "b", "c", "d", "e", "f"];
         let mut rand = rand::thread_rng();
