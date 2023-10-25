@@ -3881,7 +3881,8 @@ impl Schule {
                     format!(
                         "{}|{}#{}|{}|{}|{}|{}\n",
                         sus.vorname,
-                        sus.nachname,self.get_sus_aus_klasse(&self.klassen,&sus.id),
+                        sus.nachname,
+                        self.get_sus_aus_klasse(&self.klassen, &sus.id),
                         kurs.fach,
                         kurs.lehrkraft,
                         kurs.art,
@@ -3922,11 +3923,11 @@ impl Schule {
         }
     }
 
-    fn get_sus_aus_klasse(&self, klassen: &Vec<Klasse>, id: &u32)->String{
-        for klasse in klassen{
-            for schueler in &klasse.sus{
-                if &schueler.id==id{
-                    return klasse.bezeichnung.clone()
+    fn get_sus_aus_klasse(&self, klassen: &Vec<Klasse>, id: &u32) -> String {
+        for klasse in klassen {
+            for schueler in &klasse.sus {
+                if &schueler.id == id {
+                    return klasse.bezeichnung.clone();
                 }
             }
         }
@@ -3970,9 +3971,8 @@ impl Schule {
                                         return svec;
                                     }
                                     if stufen_sus.len() > m_sus {
-                                        let sindex = self
-                                            .rand
-                                            .gen_range(0..(stufen_sus.len() - m_sus));
+                                        let sindex =
+                                            self.rand.gen_range(0..(stufen_sus.len() - m_sus));
                                         svec.push(stufen_sus.get(sindex).unwrap().clone());
                                         stufen_sus.swap_remove(sindex);
                                     } else if svec.is_empty() {
@@ -4027,9 +4027,8 @@ impl Schule {
                                             return svec;
                                         }
                                         if stufen_sus.len() > m_sus {
-                                            let sindex = self
-                                                .rand
-                                                .gen_range(0..(stufen_sus.len() - m_sus));
+                                            let sindex =
+                                                self.rand.gen_range(0..(stufen_sus.len() - m_sus));
                                             svec.push(stufen_sus.get(sindex).unwrap().clone());
                                             stufen_sus.swap_remove(sindex);
                                         } else if svec.is_empty() {
