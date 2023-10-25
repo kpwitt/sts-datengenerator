@@ -3879,9 +3879,9 @@ impl Schule {
             for sus in &kurs.sus {
                 kurse.push_str(
                     format!(
-                        "{}|{}|{}|{}|{}|{}\n",
+                        "{}|{}#{}|{}|{}|{}|{}\n",
                         sus.vorname,
-                        sus.nachname,
+                        sus.nachname,self.get_sus_aus_klasse(&self.klassen,&sus.id),
                         kurs.fach,
                         kurs.lehrkraft,
                         kurs.art,
@@ -3920,6 +3920,17 @@ impl Schule {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
+    }
+
+    fn get_sus_aus_klasse(&self, klassen: &Vec<Klasse>, id: &u32)->String{
+        for klasse in klassen{
+            for schueler in &klasse.sus{
+                if &schueler.id==id{
+                    return klasse.bezeichnung.clone()
+                }
+            }
+        }
+        "".to_owned()
     }
 
     fn generiere_kurse(&mut self) {
@@ -4277,6 +4288,6 @@ fn main() {
         "Dateien in {}ms geschrieben",
         filetime.duration_since(startzeit).unwrap().as_millis()
     );
-    println!("Generierung beendet\n========================================");
+    println!("Generierung beendet\n========================================\nBitte eine Taste zum Beenden drücken...");
     io::stdin().read_line(&mut String::new()).unwrap();
 }
