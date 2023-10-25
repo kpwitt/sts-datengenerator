@@ -4055,7 +4055,7 @@ impl Schule {
             let nachname = NACHNAMEN[rand.gen_range(0..NACHNAMEN.len())];
             let vorname = VORNAMEN[rand.gen_range(0..VORNAMEN.len())];
             let mail = format!(
-                "{}.{}@meine.schule",
+                "{}.{}@lehrkraft.meine.schule",
                 vorname.to_lowercase(),
                 nachname.to_lowercase()
             );
@@ -4095,7 +4095,7 @@ impl Schule {
                 let nachname = NACHNAMEN[rand.gen_range(0..NACHNAMEN.len())];
                 let vorname = VORNAMEN[rand.gen_range(0..VORNAMEN.len())];
                 let mail = format!(
-                    "{}.{}@meine.schule",
+                    "{}.{}@sus.meine.schule",
                     vorname.to_lowercase(),
                     nachname.to_lowercase()
                 );
@@ -4218,7 +4218,7 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
     }
     assert!(
         !fachlehrer.is_empty(),
-        "kein Lehrer für Fach {} gefunden",
+        "keine Lehrkraft für Fach {} gefunden",
         String::from(fach)
     );
     let random_lul = fachlehrer[rand::thread_rng().gen_range(0..fachlehrer.len())];
