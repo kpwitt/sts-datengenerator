@@ -4226,7 +4226,20 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
 }
 
 fn main() {
-    let anzahl_lul = 160;
+    let input_sus_count;
+    loop {
+        println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
+        let mut guess = String::new();
+        io::stdin()
+            .read_line(&mut guess)
+            .expect("Fehler beim Lesen der Eingabe");
+        match guess.trim().parse() {
+            Ok(num) => {input_sus_count = num;
+            break},
+            Err(_) => continue,
+        };
+    }
+    let anzahl_lul = input_sus_count;
     let mut schule = Schule::new(anzahl_lul);
     let startzeit = SystemTime::now();
     println!("========================================\nStarte Generierung der Daten");
