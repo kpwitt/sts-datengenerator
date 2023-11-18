@@ -4300,6 +4300,6 @@ fn main() {
         "Dateien in {}ms geschrieben",
         filetime.duration_since(startzeit).unwrap().as_millis()
     );
-    println!("Generierung beendet\n========================================\nBitte eine Taste zum Beenden drücken...");
+    println!("Generierung beendet\n========================================\nBitte Enter zum Beenden drücken...");
     io::stdin().read_line(&mut String::new()).unwrap();
 }
