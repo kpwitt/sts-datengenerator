@@ -274,10 +274,10 @@ impl Schule {
             let kuerzel = format!("{}{}{}", &kv, &kn, x).to_uppercase();
             for fachschaft in &mut self.fachschaften {
                 if fachschaft.fach == fach1 {
-                    fachschaft.lehrkräfte.push(kuerzel.clone());
+                    fachschaft.lehrkraefte.push(kuerzel.clone());
                 }
                 if fachschaft.fach == fach2 {
-                    fachschaft.lehrkräfte.push(kuerzel.clone());
+                    fachschaft.lehrkraefte.push(kuerzel.clone());
                 }
             }
             self.lul.push(LuL {
@@ -373,7 +373,7 @@ struct Kurs {
 #[derive(Debug, Clone)]
 struct Fachschaft {
     fach: String,
-    lehrkräfte: Vec<String>,
+    lehrkraefte: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -418,7 +418,7 @@ fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
 
 fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
     let mut fachlehrer: Vec<&str> = Vec::new();
-    for line in &luls.lehrkräfte {
+    for line in &luls.lehrkraefte {
         fachlehrer.push(line.as_str());
     }
     assert!(
@@ -475,7 +475,7 @@ fn main() {
     for schulfach in FAECHER {
         fachschaften.push(Fachschaft {
             fach: String::from(schulfach),
-            lehrkräfte: Vec::new(),
+            lehrkraefte: Vec::new(),
         })
     }
     schule.fachschaften = fachschaften;
