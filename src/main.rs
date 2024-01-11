@@ -441,12 +441,13 @@ fn main() {
             .read_line(&mut guess)
             .expect("Fehler beim Lesen der Eingabe");
         match guess.trim().parse() {
-            Ok(num) => {input_sus_count = num;
+            Ok(num) => {
+                input_lul_count = num;
             break},
             Err(_) => continue,
         };
     }
-    let anzahl_lul = input_sus_count;
+    let anzahl_lul = input_lul_count;
     let mut schule = Schule::new(anzahl_lul);
     let startzeit = SystemTime::now();
     println!("========================================\nStarte Generierung der Daten");
