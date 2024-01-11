@@ -443,12 +443,12 @@ fn main() {
         match guess.trim().parse() {
             Ok(num) => {
                 input_lul_count = num;
-            break},
+                break
+            },
             Err(_) => continue,
         };
     }
-    let anzahl_lul = input_lul_count;
-    let mut schule = Schule::new(anzahl_lul);
+    let mut schule = Schule::new(input_lul_count);
     let startzeit = SystemTime::now();
     println!("========================================\nStarte Generierung der Daten");
     schule.generiere_klassen();
