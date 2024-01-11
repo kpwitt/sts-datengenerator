@@ -161,7 +161,7 @@ impl Schule {
                     let mut kurscount = 1;
                     let mut stufen_sus = klasse.sus.clone();
                     while !stufen_sus.is_empty() {
-                        let m_sus = self.rand.gen_range(17..27);
+                        let m_sus = self.rand.gen_range(22..30);
                         self.kurse.push(Kurs {
                             fach: String::from(fach),
                             lehrkraft: get_random_lehrer(
@@ -217,7 +217,7 @@ impl Schule {
                         let mut kurscount = 1;
                         let mut stufen_sus = klasse.sus.clone();
                         while !stufen_sus.is_empty() {
-                            let m_sus = self.rand.gen_range(17..27);
+                            let m_sus = self.rand.gen_range(22..30);
                             self.kurse.push(Kurs {
                                 fach: String::from(fach),
                                 lehrkraft: get_random_lehrer(
@@ -431,9 +431,9 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
 }
 
 fn main() {
-    let input_sus_count;
     let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').to_owned().collect();
     let vornamen: Vec<&str> = include_str!("../data/vornamen.txt").split('\n').to_owned().collect();
+    let input_lul_count;
     loop {
         println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
         let mut guess = String::new();
