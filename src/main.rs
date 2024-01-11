@@ -431,8 +431,8 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
 }
 
 fn main() {
-    let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').to_owned().collect();
-    let vornamen: Vec<&str> = include_str!("../data/vornamen.txt").split('\n').to_owned().collect();
+    let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').collect();
+    let vornamen: Vec<&str> = include_str!("../data/vornamen.txt").split('\n').collect();
     let input_lul_count;
     loop {
         println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
