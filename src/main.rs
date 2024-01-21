@@ -257,8 +257,8 @@ impl Schule {
     fn generiere_lul(&mut self, nachnamen: &Vec<&str>, vornamen: &Vec<&str>) {
         let mut rand = rand::thread_rng();
         for x in 1..self.anzahl_lul {
-            let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len())).expect("Ungültiger Index");
-            let vorname = vornamen.get(rand.gen_range(0..vornamen.len())).expect("Ungültiger Index");
+            let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len())).expect("Ungültiger Index").trim();
+            let vorname = vornamen.get(rand.gen_range(0..vornamen.len())).expect("Ungültiger Index").trim();
             let mail = format!(
                 "{}.{}@lehrkraft.meine.schule",
                 vorname.to_lowercase(),
@@ -284,8 +284,8 @@ impl Schule {
                 id: x,
                 kuerzel: kuerzel.clone(),
                 mail: mail.clone(),
-                nachname: String::from(*nachname),
-                vorname: String::from(*vorname),
+                nachname: String::from(nachname),
+                vorname: String::from(vorname),
                 fakultas: format!("{},{}", fach1, fach2),
             });
         }
@@ -297,8 +297,8 @@ impl Schule {
         for klasse in &mut self.klassen {
             // let sus_vec = &mut klasse.sus;
             for _ in 0..klasse.max_sus {
-                let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len()-1)).expect("Ungültiger Index");
-                let vorname = vornamen.get(rand.gen_range(0..vornamen.len()-1)).expect("Ungültiger Index");
+                let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len()-1)).expect("Ungültiger Index").trim();
+                let vorname = vornamen.get(rand.gen_range(0..vornamen.len()-1)).expect("Ungültiger Index").trim();
                 let mail = format!(
                     "{}.{}@sus.meine.schule",
                     vorname.to_lowercase(),
@@ -313,8 +313,8 @@ impl Schule {
                     id: gen_id,
                     // klasse: klasse.bezeichnung.clone(),
                     mail,
-                    vorname: String::from(*vorname),
-                    nachname: String::from(*nachname),
+                    vorname: String::from(vorname),
+                    nachname: String::from(nachname),
                     username: format!(
                         "{}{}{}",
                         vorname.substring(0, 3),
