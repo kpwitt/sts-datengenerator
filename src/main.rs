@@ -254,7 +254,7 @@ impl Schule {
         }
     }
 
-    fn generiere_lul(&mut self, nachnamen: &Vec<&str>, vornamen: &Vec<&str>) {
+    fn generiere_lul(&mut self, nachnamen: &[&str], vornamen: &[&str]) {
         let mut rand = rand::thread_rng();
         for x in 1..self.anzahl_lul {
             let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len())).expect("Ungültiger Index").trim();
@@ -291,7 +291,7 @@ impl Schule {
         }
     }
 
-    fn generiere_sus(&mut self, nachnamen: &Vec<&str>, vornamen: &Vec<&str>) {
+    fn generiere_sus(&mut self, nachnamen: &[&str], vornamen: &[&str]) {
         let mut rand = rand::thread_rng();
         let mut sus_id_liste: Vec<u32> = Vec::new();
         for klasse in &mut self.klassen {
@@ -403,7 +403,7 @@ struct Klasse {
     sus: Vec<SuS>,
 }
 
-fn get_fachschaft_by_fach(fach: &str, fachschaften: &Vec<Fachschaft>) -> i32 {
+fn get_fachschaft_by_fach(fach: &str, fachschaften: &[Fachschaft]) -> i32 {
     for x in 0..fachschaften.len() {
         let fachschaft = match fachschaften.get(x) {
             Some(f) => f,
