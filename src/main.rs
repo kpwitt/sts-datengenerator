@@ -1,6 +1,6 @@
 use rand::rngs::ThreadRng;
 use rand::Rng;
-use std::time::{Instant, SystemTime};
+use std::time::Instant;
 use std::{fs, io};
 use substring::Substring;
 
