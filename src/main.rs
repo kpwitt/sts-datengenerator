@@ -1,6 +1,6 @@
 use rand::rngs::ThreadRng;
 use rand::Rng;
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 use std::{fs, io};
 use substring::Substring;
 
@@ -257,8 +257,14 @@ impl Schule {
     fn generiere_lul(&mut self, nachnamen: &[&str], vornamen: &[&str]) {
         let mut rand = rand::thread_rng();
         for x in 1..self.anzahl_lul {
-            let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len())).expect("Ungültiger Index").trim();
-            let vorname = vornamen.get(rand.gen_range(0..vornamen.len())).expect("Ungültiger Index").trim();
+            let nachname = nachnamen
+                .get(rand.gen_range(0..nachnamen.len()))
+                .expect("Ungültiger Index")
+                .trim();
+            let vorname = vornamen
+                .get(rand.gen_range(0..vornamen.len()))
+                .expect("Ungültiger Index")
+                .trim();
             let mail = format!(
                 "{}.{}@lehrkraft.meine.schule",
                 vorname.to_lowercase(),
@@ -297,8 +303,14 @@ impl Schule {
         for klasse in &mut self.klassen {
             // let sus_vec = &mut klasse.sus;
             for _ in 0..klasse.max_sus {
-                let nachname = nachnamen.get(rand.gen_range(0..nachnamen.len()-1)).expect("Ungültiger Index").trim();
-                let vorname = vornamen.get(rand.gen_range(0..vornamen.len()-1)).expect("Ungültiger Index").trim();
+                let nachname = nachnamen
+                    .get(rand.gen_range(0..nachnamen.len() - 1))
+                    .expect("Ungültiger Index")
+                    .trim();
+                let vorname = vornamen
+                    .get(rand.gen_range(0..vornamen.len() - 1))
+                    .expect("Ungültiger Index")
+                    .trim();
                 let mail = format!(
                     "{}.{}@sus.meine.schule",
                     vorname.to_lowercase(),
@@ -443,18 +455,18 @@ fn main() {
         match guess.trim().parse() {
             Ok(num) => {
                 input_lul_count = num;
-                break
-            },
+                break;
+            }
             Err(_) => continue,
         };
     }
     let mut schule = Schule::new(input_lul_count);
-    let startzeit = SystemTime::now();
+    let startzeit = Instant::now();
     println!("========================================\nStarte Generierung der Daten");
     schule.generiere_klassen();
 
     println!("Schüler:innen werden generiert...");
-    let sustime = SystemTime::now();
+    let sustime = Instant::now();
     schule.generiere_sus(&nachnamen, &vornamen);
     let mut suscount = 0;
     for klassen in &schule.klassen {
@@ -464,14 +476,11 @@ fn main() {
     println!(
         "{} Schüler:innen in {}ms generiert",
         suscount,
-        SystemTime::now()
-            .duration_since(sustime)
-            .unwrap()
-            .as_millis()
+        Instant::now().duration_since(sustime).as_millis()
     );
 
     println!("Lehrer:innen werden generiert...");
-    let lultime = SystemTime::now();
+    let lultime = Instant::now();
     let mut fachschaften: Vec<Fachschaft> = Vec::new();
     for schulfach in FAECHER {
         fachschaften.push(Fachschaft {
@@ -484,29 +493,23 @@ fn main() {
     println!(
         "{} Lehrer:innen in {}ms generiert",
         schule.anzahl_lul,
-        SystemTime::now()
-            .duration_since(lultime)
-            .unwrap()
-            .as_millis()
+        Instant::now().duration_since(lultime).as_millis()
     );
 
     //Headerformat: Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs
     println!("Kurse werden generiert...");
-    let kurstime = SystemTime::now();
+    let kurstime = Instant::now();
     schule.generiere_kurse();
     println!(
         "{} Kurse in {}ms generiert",
         schule.kurse.len(),
-        SystemTime::now()
-            .duration_since(kurstime)
-            .unwrap()
-            .as_millis()
+        Instant::now().duration_since(kurstime).as_millis()
     );
-    let filetime = SystemTime::now();
+    let filetime = Instant::now();
     schule.exportiere();
     println!(
         "Dateien in {}ms geschrieben",
-        filetime.duration_since(startzeit).unwrap().as_millis()
+        filetime.duration_since(startzeit).as_millis()
     );
     println!("Generierung beendet\n========================================\nBitte Enter zum Beenden drücken...");
     io::stdin().read_line(&mut String::new()).unwrap();
