@@ -18,6 +18,7 @@ struct Schule {
     anzahl_lul: u32,
     kurse: Vec<Kurs>,
     lul: Vec<LuL>,
+    sus_ref_vec: Vec<SuS>,
     fachschaften: Vec<Fachschaft>,
     klassen: Vec<Klasse>,
     suscount: u32,
@@ -30,6 +31,7 @@ impl Schule {
             anzahl_lul: max_lul,
             kurse: Vec::new(),
             lul: Vec::new(),
+            sus_ref_vec: Vec::new(),
             fachschaften: Vec::new(),
             klassen: Vec::new(),
             suscount: 0,
@@ -301,7 +303,6 @@ impl Schule {
         let mut rand = rand::thread_rng();
         let mut sus_id_liste: Vec<u32> = Vec::new();
         for klasse in &mut self.klassen {
-            // let sus_vec = &mut klasse.sus;
             for _ in 0..klasse.max_sus {
                 let nachname = nachnamen
                     .get(rand.gen_range(0..nachnamen.len() - 1))
@@ -311,19 +312,32 @@ impl Schule {
                     .get(rand.gen_range(0..vornamen.len() - 1))
                     .expect("Ungültiger Index")
                     .trim();
-                let mail = format!(
-                    "{}.{}@sus.meine.schule",
-                    vorname.to_lowercase(),
-                    nachname.to_lowercase()
-                );
+                let sus_count = self
+                    .sus_ref_vec
+                    .iter()
+                    .filter(|x| x.vorname == vorname && x.nachname == nachname)
+                    .count();
+                let mail = if sus_count == 0 {
+                    format!("{}{}@susmail.meine.schule", vorname.substring(0, 3), nachname.substring(0, 3))
+                } else {
+                    format!(
+                        "{}{}{}@susmail.meine.schule",
+                        vorname.substring(0, 3),
+                        nachname.substring(0, 3),
+                        sus_count
+                    )
+                };
                 let mut gen_id = rand.gen_range(120000..150000) as u32;
                 while sus_id_liste.contains(&gen_id) {
                     gen_id = rand.gen_range(120000..150000);
                 }
                 sus_id_liste.push(gen_id);
+                if sus_count > 0 {
+                    println!("Doppelter Name: {} {}, {}", vorname, nachname,gen_id);
+                }
+
                 let sus = SuS {
                     id: gen_id,
-                    // klasse: klasse.bezeichnung.clone(),
                     mail,
                     vorname: String::from(vorname),
                     nachname: String::from(nachname),
@@ -334,15 +348,25 @@ impl Schule {
                         rand.gen_range(0..34)
                     ),
                     elternmail: if rand.gen_range(0..100) < 4 {
-                        format!(
-                            "{}.{}@eltern.meine.schule",
-                            vorname.to_lowercase(),
-                            nachname.to_lowercase()
-                        )
+                        if sus_count == 0 {
+                            format!(
+                                "{}.{}@eltern.meine.schule",
+                                vorname.to_lowercase(),
+                                nachname.to_lowercase()
+                            )
+                        } else {
+                            format!(
+                                "{}.{}{}@eltern.meine.schule",
+                                vorname.to_lowercase(),
+                                nachname.to_lowercase(),
+                                sus_count
+                            )
+                        }
                     } else {
                         String::from("")
                     },
                 };
+                self.sus_ref_vec.push(sus.clone());
                 klasse.sus.push(sus);
                 self.suscount += klasse.max_sus;
             }
