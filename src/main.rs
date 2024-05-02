@@ -39,7 +39,9 @@ impl Schule {
 
     fn exportiere(&mut self) {
         //Header-Strings
-        let mut schueler = String::from("Vorname;Nachname;Interne ID-Nummer;E-Mail;Klasse\n");
+        let mut schueler = String::from(
+            "Vorname;Nachname;Interne ID-Nummer;E-Mail (privat);Erzieher 1: E-Mail;Klasse\n",
+        );
         let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
         let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
         let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs\n");
@@ -51,8 +53,13 @@ impl Schule {
             for sus in &klasse.sus {
                 schueler.push_str(
                     format!(
-                        "{};{};{};{};{}\n",
-                        sus.vorname, sus.nachname, sus.id, sus.mail, klasse.bezeichnung
+                        "{};{};{};{};{};{}\n",
+                        sus.vorname,
+                        sus.nachname,
+                        sus.id,
+                        sus.mail,
+                        sus.elternmail,
+                        klasse.bezeichnung
                     )
                     .as_str(),
                 );
@@ -65,7 +72,9 @@ impl Schule {
                         )
                         .as_str(),
                     );
-                    zweitaccounts.push_str(format!("{}\n", sus.id).as_str());
+                    if self.rand.gen_range(0..100) < 4 {
+                        zweitaccounts.push_str(format!("{}\n", sus.id).as_str());
+                    }
                 }
             }
         }
@@ -333,15 +342,11 @@ impl Schule {
                         nachname.substring(0, 3),
                         rand.gen_range(0..34)
                     ),
-                    elternmail: if rand.gen_range(0..100) < 4 {
-                        format!(
-                            "{}.{}@eltern.meine.schule",
-                            vorname.to_lowercase(),
-                            nachname.to_lowercase()
-                        )
-                    } else {
-                        String::from("")
-                    },
+                    elternmail: format!(
+                        "{}.{}@eltern.meine.schule",
+                        vorname.to_lowercase(),
+                        nachname.to_lowercase()
+                    ),
                 };
                 klasse.sus.push(sus);
                 self.suscount += klasse.max_sus;
