@@ -151,7 +151,7 @@ impl Schule {
     }
 
     fn generiere_kurse(&mut self) {
-        for klasse in &mut self.klassen {
+        for klasse in &self.klassen {
             for fach in HAUPTFAECHER {
                 let fachschaftsindex = get_fachschaft_by_fach(fach, &self.fachschaften) as usize;
                 if !["EF", "Q1", "Q2"].contains(&klasse.bezeichnung.as_str()) {
