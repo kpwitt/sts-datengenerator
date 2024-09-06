@@ -80,7 +80,7 @@ impl Schule {
                     }
                 }
                 if (self.rand.next_u32() as f64) < (u32::MAX as f64*0.01){
-                    temp_accounts.push_str(format!("{}", sus.id).as_str());
+                    temp_accounts.push_str(format!("{}\n", sus.id).as_str());
                 }
             }
         }
