@@ -50,6 +50,7 @@ impl Schule {
         let mut eltern =
             String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
+        let mut temp_accounts = String::from("");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
@@ -77,6 +78,9 @@ impl Schule {
                     if self.rand.gen_range(0..100) < 4 {
                         zweitaccounts.push_str(format!("{}\n", sus.id).as_str());
                     }
+                }
+                if (self.rand.next_u32() as f64) < (u32::MAX as f64*0.01){
+                    temp_accounts.push_str(format!("{}", sus.id).as_str());
                 }
             }
         }
@@ -136,6 +140,10 @@ impl Schule {
         match fs::write("./zweitaccounts.csv", zweitaccounts) {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei zweitaccounts.csv"),
+        }
+        match fs::write("./OhneDV.csv", temp_accounts) {
+            Ok(_) => {}
+            Err(_) => panic!("Fehler beim Schreiben der Datei OhneDV.csv"),
         }
     }
 
