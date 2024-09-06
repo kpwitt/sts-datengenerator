@@ -1,5 +1,5 @@
 use rand::rngs::ThreadRng;
-use rand::Rng;
+use rand::{Rng, RngCore};
 use std::time::Instant;
 use std::{fs, io};
 use substring::Substring;
@@ -127,15 +127,15 @@ impl Schule {
         }
         match fs::write("./AlleSchueler_aix.csv", aixsus) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei AlleSchueler_aix.csv"),
         }
         match fs::write("./eltern.csv", eltern) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei eltern.csv"),
         }
         match fs::write("./zweitaccounts.csv", zweitaccounts) {
             Ok(_) => {}
-            Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
+            Err(_) => panic!("Fehler beim Schreiben der Datei zweitaccounts.csv"),
         }
     }
 
