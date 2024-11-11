@@ -159,60 +159,11 @@ impl Schule {
     }
 
     fn generiere_kurse(&mut self) {
-        for klasse in &self.klassen {
+        let klassen = self.klassen.clone();
+        for klasse in klassen{
             for fach in HAUPTFAECHER {
                 let fachschaftsindex = get_fachschaft_by_fach(fach, &self.fachschaften) as usize;
-                if !["EF", "Q1", "Q2"].contains(&klasse.bezeichnung.as_str()) {
-                    //Sek I
-                    self.kurse.push(Kurs {
-                        fach: String::from(fach),
-                        // klasse: String::from(&klasse.bezeichnung),
-                        lehrkraft: get_random_lehrer(
-                            fach,
-                            self.fachschaften.get(fachschaftsindex).unwrap(),
-                        ),
-                        // max_sus: klasse.max_sus,
-                        kursnummer: 0,
-                        sus: klasse.sus.clone(),
-                        art: String::from("PUK"),
-                    });
-                } else {
-                    let mut kurscount = 1;
-                    let mut stufen_sus = klasse.sus.clone();
-                    while !stufen_sus.is_empty() {
-                        let m_sus = self.rand.gen_range(22..30);
-                        self.kurse.push(Kurs {
-                            fach: String::from(fach),
-                            lehrkraft: get_random_lehrer(
-                                fach,
-                                self.fachschaften.get(fachschaftsindex).unwrap(),
-                            ),
-                            kursnummer: kurscount,
-                            sus: || -> Vec<SuS> {
-                                let mut svec: Vec<SuS> = Vec::new();
-                                for _ in 0..m_sus {
-                                    if stufen_sus.is_empty() {
-                                        return svec;
-                                    }
-                                    if stufen_sus.len() > m_sus {
-                                        let sindex =
-                                            self.rand.gen_range(0..(stufen_sus.len() - m_sus));
-                                        svec.push(stufen_sus.get(sindex).unwrap().clone());
-                                        stufen_sus.swap_remove(sindex);
-                                    } else if svec.is_empty() {
-                                        svec.append(&mut stufen_sus);
-                                    } else {
-                                        return svec;
-                                    }
-                                }
-                                svec
-                            }(),
-                            art: String::from("PUT"),
-                        });
-
-                        kurscount += 1;
-                    }
-                }
+                self.weise_kurse_zu(&klasse, fach, fachschaftsindex);
             }
             for fach in NEBENFAECHER {
                 let rand = self.rand.gen_range(0..100);
@@ -220,55 +171,62 @@ impl Schule {
                 if rand > 33 {
                     let fachschaftsindex =
                         get_fachschaft_by_fach(fach, &self.fachschaften) as usize;
-                    if !["EF", "Q1", "Q2"].contains(&klasse.bezeichnung.as_str()) {
-                        //Sek I
-                        self.kurse.push(Kurs {
-                            fach: String::from(fach),
-                            lehrkraft: get_random_lehrer(
-                                fach,
-                                self.fachschaften.get(fachschaftsindex).unwrap(),
-                            ),
-                            kursnummer: 0,
-                            sus: klasse.sus.clone(),
-                            art: String::from("PUK"),
-                        });
-                    } else {
-                        let mut kurscount = 1;
-                        let mut stufen_sus = klasse.sus.clone();
-                        while !stufen_sus.is_empty() {
-                            let m_sus = self.rand.gen_range(22..30);
-                            self.kurse.push(Kurs {
-                                fach: String::from(fach),
-                                lehrkraft: get_random_lehrer(
-                                    fach,
-                                    self.fachschaften.get(fachschaftsindex).unwrap(),
-                                ),
-                                kursnummer: kurscount,
-                                sus: || -> Vec<SuS> {
-                                    let mut svec: Vec<SuS> = Vec::new();
-                                    for _ in 0..m_sus {
-                                        if stufen_sus.is_empty() {
-                                            return svec;
-                                        }
-                                        if stufen_sus.len() > m_sus {
-                                            let sindex =
-                                                self.rand.gen_range(0..(stufen_sus.len() - m_sus));
-                                            svec.push(stufen_sus.get(sindex).unwrap().clone());
-                                            stufen_sus.swap_remove(sindex);
-                                        } else if svec.is_empty() {
-                                            svec.append(&mut stufen_sus);
-                                        } else {
-                                            return svec;
-                                        }
-                                    }
-                                    svec
-                                }(),
-                                art: String::from("PUT"),
-                            });
-                            kurscount += 1;
-                        }
-                    }
+                    self.weise_kurse_zu(&klasse, fach, fachschaftsindex);
                 }
+            }
+        }
+    }
+
+    fn weise_kurse_zu(&mut self, klasse: &Klasse, fach: &str, fachschaftsindex: usize) {
+        if !["EF", "Q1", "Q2"].contains(&klasse.bezeichnung.as_str()) {
+            //Sek I
+            self.kurse.push(Kurs {
+                fach: String::from(fach),
+                // klasse: String::from(&klasse.bezeichnung),
+                lehrkraft: get_random_lehrer(
+                    fach,
+                    self.fachschaften.get(fachschaftsindex).unwrap(),
+                ),
+                // max_sus: klasse.max_sus,
+                kursnummer: 0,
+                sus: klasse.sus.clone(),
+                art: String::from("PUK"),
+            });
+        } else {
+            let mut kurscount = 1;
+            let mut stufen_sus = klasse.sus.clone();
+            while !stufen_sus.is_empty() {
+                let m_sus = self.rand.gen_range(22..30);
+                self.kurse.push(Kurs {
+                    fach: String::from(fach),
+                    lehrkraft: get_random_lehrer(
+                        fach,
+                        self.fachschaften.get(fachschaftsindex).unwrap(),
+                    ),
+                    kursnummer: kurscount,
+                    sus: || -> Vec<SuS> {
+                        let mut svec: Vec<SuS> = Vec::new();
+                        for _ in 0..m_sus {
+                            if stufen_sus.is_empty() {
+                                return svec;
+                            }
+                            if stufen_sus.len() > m_sus {
+                                let sindex =
+                                    self.rand.gen_range(0..(stufen_sus.len() - m_sus));
+                                svec.push(stufen_sus.get(sindex).unwrap().clone());
+                                stufen_sus.swap_remove(sindex);
+                            } else if svec.is_empty() {
+                                svec.append(&mut stufen_sus);
+                            } else {
+                                return svec;
+                            }
+                        }
+                        svec
+                    }(),
+                    art: String::from("PUT"),
+                });
+
+                kurscount += 1;
             }
         }
     }
@@ -438,6 +396,7 @@ struct LuL {
 }
 
 #[derive(Debug)]
+#[derive(Clone)]
 struct Klasse {
     bezeichnung: String,
     max_sus: u32,
