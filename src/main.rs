@@ -395,8 +395,7 @@ struct LuL {
     fakultas: String,
 }
 
-#[derive(Debug)]
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 struct Klasse {
     bezeichnung: String,
     max_sus: u32,
