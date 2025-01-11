@@ -1,7 +1,8 @@
 use rand::rngs::ThreadRng;
 use rand::{Rng, RngCore};
 use std::time::Instant;
-use std::{fs, io};
+use std::{env, fs, io, process};
+use getopts::Options;
 use substring::Substring;
 
 const HAUPTFAECHER: [&str; 3] = ["D", "E", "M"];
@@ -430,23 +431,37 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
 }
 
 fn main() {
+    let mut input_lul_count=0;
+    let args: Vec<String> = env::args().collect();
+    let mut opts = Options::new();
+    opts.optopt("l", "lul", "Anzahl der Lehrkräfte", "Lehrkräfte");
+
+    let matches = match opts.parse(&args[1..]) {
+        Ok(m) => m,
+        Err(f) => { println!("Error: {}", f); process::exit(1); }
+    };
+    input_lul_count = matches.opt_str("l").unwrap().parse().unwrap();
+
+    if !matches.opt_present("l"){
+        loop {
+            println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
+            let mut guess = String::new();
+            io::stdin()
+                .read_line(&mut guess)
+                .expect("Fehler beim Lesen der Eingabe");
+            match guess.trim().parse() {
+                Ok(num) => {
+                    input_lul_count = num;
+                    break;
+                }
+                Err(_) => continue,
+            };
+        }
+    }
+
     let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').collect();
     let vornamen: Vec<&str> = include_str!("../data/vornamen.txt").split('\n').collect();
-    let input_lul_count;
-    loop {
-        println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
-        let mut guess = String::new();
-        io::stdin()
-            .read_line(&mut guess)
-            .expect("Fehler beim Lesen der Eingabe");
-        match guess.trim().parse() {
-            Ok(num) => {
-                input_lul_count = num;
-                break;
-            }
-            Err(_) => continue,
-        };
-    }
+    
     let mut schule = Schule::new(input_lul_count);
     let startzeit = Instant::now();
     println!("========================================\nStarte Generierung der Daten");
