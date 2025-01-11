@@ -431,7 +431,7 @@ fn get_random_lehrer(fach: &str, luls: &Fachschaft) -> String {
 }
 
 fn main() {
-    let mut input_lul_count=0;
+    let mut input_lul_count;
     let args: Vec<String> = env::args().collect();
     let mut opts = Options::new();
     opts.optopt("l", "lul", "Anzahl der Lehrkräfte", "Lehrkräfte");
