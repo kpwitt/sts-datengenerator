@@ -1,7 +1,7 @@
+use crate::schule::*;
+use getopts::Options;
 use std::time::Instant;
 use std::{env, io, process};
-use getopts::Options;
-use crate::schule::*;
 mod schule;
 
 fn main() {
@@ -12,10 +12,13 @@ fn main() {
 
     let matches = match opts.parse(&args[1..]) {
         Ok(m) => m,
-        Err(f) => { println!("Error: {}", f); process::exit(1); }
+        Err(f) => {
+            println!("Error: {}", f);
+            process::exit(1);
+        }
     };
 
-    if !matches.opt_present("l"){
+    if !matches.opt_present("l") {
         loop {
             println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
             let mut guess = String::new();
@@ -30,13 +33,13 @@ fn main() {
                 Err(_) => continue,
             };
         }
-    }else{
+    } else {
         input_lul_count = matches.opt_str("l").unwrap().parse().unwrap();
     }
 
     let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').collect();
     let vornamen: Vec<&str> = include_str!("../data/vornamen.txt").split('\n').collect();
-    
+
     let mut schule = Schule::new(input_lul_count);
     let startzeit = Instant::now();
     println!("========================================\nStarte Generierung der Daten");

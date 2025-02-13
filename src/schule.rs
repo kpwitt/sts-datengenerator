@@ -53,6 +53,7 @@ pub(crate) struct Klasse {
     pub(crate) max_sus: u32,
     sus: Vec<SuS>,
 }
+
 #[derive(Debug)]
 pub(crate) struct Schule {
     pub(crate) anzahl_lul: u32,
