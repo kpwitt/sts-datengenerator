@@ -19,6 +19,7 @@ pub(crate) struct Kurs {
     kursnummer: u32,
     sus: Vec<SuS>,
     art: String,
+    abschnitt: u8,
 }
 
 #[derive(Debug, Clone)]
@@ -87,7 +88,7 @@ impl Schule {
         );
         let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
         let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
-        let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs\n");
+        let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs|Abschnitt\n");
         let mut eltern =
             String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
@@ -140,7 +141,7 @@ impl Schule {
             for sus in &kurs.sus {
                 kurse.push_str(
                     format!(
-                        "{}|{}#{}|{}|{}|{}|{}\n",
+                        "{}|{}#{}|{}|{}|{}|{}|{}\n",
                         sus.vorname,
                         sus.nachname,
                         self.get_sus_aus_klasse(&self.klassen, &sus.id),
@@ -151,7 +152,8 @@ impl Schule {
                             format!("{}-{}", kurs.fach, kurs.kursnummer)
                         } else {
                             String::from("")
-                        }
+                        },
+                        kurs.abschnitt
                     )
                         .as_str(),
                 );
@@ -232,6 +234,7 @@ impl Schule {
                 kursnummer: 0,
                 sus: klasse.sus.clone(),
                 art: String::from("PUK"),
+                abschnitt: 1,
             });
         } else {
             let mut kurscount = 1;
@@ -265,6 +268,7 @@ impl Schule {
                         svec
                     }(),
                     art: String::from("PUT"),
+                    abschnitt: 1,
                 });
 
                 kurscount += 1;
