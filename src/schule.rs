@@ -1,6 +1,6 @@
-use std::fs;
 use rand::prelude::ThreadRng;
 use rand::{Rng, RngCore};
+use std::fs;
 use substring::Substring;
 
 const HAUPTFAECHER: [&str; 3] = ["D", "E", "M"];
@@ -106,7 +106,7 @@ impl Schule {
                         sus.elternmail,
                         klasse.bezeichnung
                     )
-                        .as_str(),
+                    .as_str(),
                 );
                 aixsus.push_str(format!("{};{};{}\n", sus.id, sus.username, sus.mail).as_str());
                 if !sus.elternmail.is_empty() {
@@ -115,13 +115,13 @@ impl Schule {
                             "{};{};{};{}\n",
                             klasse.bezeichnung, sus.nachname, sus.vorname, sus.elternmail
                         )
-                            .as_str(),
+                        .as_str(),
                     );
                     if self.rand.random_range(0..100) < 4 {
                         zweitaccounts.push_str(format!("{}\n", sus.id).as_str());
                     }
                 }
-                if (self.rand.next_u32() as f64) < (u32::MAX as f64*0.01){
+                if (self.rand.next_u32() as f64) < (u32::MAX as f64 * 0.01) {
                     temp_accounts.push_str(format!("{}\n", sus.id).as_str());
                 }
             }
@@ -133,7 +133,7 @@ impl Schule {
                     "{};{};{};{};{};{}\n",
                     lul.vorname, lul.nachname, lul.id, lul.kuerzel, lul.fakultas, lul.mail
                 )
-                    .as_str(),
+                .as_str(),
             )
         }
 
@@ -155,7 +155,7 @@ impl Schule {
                         },
                         kurs.abschnitt
                     )
-                        .as_str(),
+                    .as_str(),
                 );
             }
         }
@@ -203,7 +203,7 @@ impl Schule {
 
     pub(crate) fn generiere_kurse(&mut self) {
         let klassen = self.klassen.clone();
-        for klasse in klassen{
+        for klasse in klassen {
             for fach in HAUPTFAECHER {
                 let fachschaftsindex = get_fachschaft_by_fach(fach, &self.fachschaften) as usize;
                 self.weise_kurse_zu(&klasse, fach, fachschaftsindex);
@@ -255,8 +255,7 @@ impl Schule {
                                 return svec;
                             }
                             if stufen_sus.len() > m_sus {
-                                let sindex =
-                                    self.rand.random_range(0..(stufen_sus.len() - m_sus));
+                                let sindex = self.rand.random_range(0..(stufen_sus.len() - m_sus));
                                 svec.push(stufen_sus.get(sindex).unwrap().clone());
                                 stufen_sus.swap_remove(sindex);
                             } else if svec.is_empty() {
@@ -270,8 +269,19 @@ impl Schule {
                     art: String::from("PUT"),
                     abschnitt: 1,
                 });
-
                 kurscount += 1;
+                if (self.rand.random_range(0..100)) > 1 {
+                    let last_kurs = self.kurse.last().unwrap();
+                    self.kurse.push(Kurs {
+                        lehrkraft: last_kurs.lehrkraft.clone(),
+                        fach: last_kurs.fach.clone(),
+                        kursnummer: last_kurs.kursnummer,
+                        sus: last_kurs.sus.clone(),
+                        art: last_kurs.art.clone(),
+                        abschnitt: 2,
+                    });
+                    kurscount += 1;
+                }
             }
         }
     }
@@ -338,7 +348,11 @@ impl Schule {
                     .filter(|x| x.vorname == vorname && x.nachname == nachname)
                     .count();
                 let mail = if sus_count == 0 {
-                    format!("{}{}@susmail.meine.schule", vorname.substring(0, 3), nachname.substring(0, 3))
+                    format!(
+                        "{}{}@susmail.meine.schule",
+                        vorname.substring(0, 3),
+                        nachname.substring(0, 3)
+                    )
                 } else {
                     format!(
                         "{}{}{}@susmail.meine.schule",
@@ -353,7 +367,7 @@ impl Schule {
                 }
                 sus_id_liste.push(gen_id);
                 if sus_count > 0 {
-                    println!("Doppelter Name: {} {}, {}", vorname, nachname,gen_id);
+                    println!("Doppelter Name: {} {}, {}", vorname, nachname, gen_id);
                 }
 
                 let sus = SuS {
