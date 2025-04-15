@@ -9,6 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: . "$HOME/.cargo/env"
       - run: cargo clippy -- -D warnings
   
   build:
