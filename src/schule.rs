@@ -210,7 +210,6 @@ impl Schule {
             }
             for fach in NEBENFAECHER {
                 let rand = self.rand.random_range(0..100);
-                // let rand = 65;
                 if rand > 33 {
                     let fachschaftsindex =
                         get_fachschaft_by_fach(fach, &self.fachschaften) as usize;
