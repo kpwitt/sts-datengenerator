@@ -2,6 +2,7 @@ use rand::prelude::ThreadRng;
 use rand::{Rng, RngCore};
 use std::fs;
 use substring::Substring;
+use uuid::Uuid;
 
 const HAUPTFAECHER: [&str; 3] = ["D", "E", "M"];
 const NEBENFAECHER: [&str; 15] = [
@@ -36,6 +37,7 @@ struct SuS {
     username: String,
     mail: String,
     elternmail: String,
+    seriennumer: String,
 }
 
 #[derive(Debug)]
@@ -46,6 +48,7 @@ pub(crate) struct LuL {
     kuerzel: String,
     mail: String,
     fakultas: String,
+    seriennummer: String,
 }
 
 #[derive(Debug, Clone)]
@@ -87,12 +90,13 @@ impl Schule {
             "Vorname;Nachname;Interne ID-Nummer;E-Mail (privat);Erzieher 1: E-Mail;Klasse\n",
         );
         let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
-        let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email\n");
+        let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email;serialnumber\n");
         let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs|Abschnitt\n");
         let mut eltern =
             String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
         let mut temp_accounts = String::from("");
+        let mut jamf_sus_sn = String::from("Vorname;Nachname;Klasse;Seriennummer\n");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
@@ -124,14 +128,15 @@ impl Schule {
                 if (self.rand.next_u32() as f64) < (u32::MAX as f64 * 0.01) {
                     temp_accounts.push_str(format!("{}\n", sus.id).as_str());
                 }
+                jamf_sus_sn.push_str(format!("{};{};{};{}\n", sus.vorname, sus.nachname, klasse.bezeichnung, sus.seriennumer).as_str());
             }
         }
 
         for lul in &self.lul {
             lehrkraft.push_str(
                 format!(
-                    "{};{};{};{};{};{}\n",
-                    lul.vorname, lul.nachname, lul.id, lul.kuerzel, lul.fakultas, lul.mail
+                    "{};{};{};{};{};{};{}\n",
+                    lul.vorname, lul.nachname, lul.id, lul.kuerzel, lul.fakultas, lul.mail, lul.seriennummer
                 )
                 .as_str(),
             )
@@ -187,6 +192,10 @@ impl Schule {
         match fs::write("./OhneDV.csv", temp_accounts) {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei OhneDV.csv"),
+        }
+        match fs::write("./iPad-Seriennummers.csv", jamf_sus_sn) {
+            Ok(_) => {}
+            Err(_) => panic!("Fehler beim Schreiben der Datei iPad-Seriennummers.csv"),
         }
     }
 
@@ -324,6 +333,7 @@ impl Schule {
                 nachname: String::from(nachname),
                 vorname: String::from(vorname),
                 fakultas: format!("{},{}", fach1, fach2),
+                seriennummer: Uuid::new_v4().to_string(),
             });
         }
     }
@@ -386,6 +396,7 @@ impl Schule {
                         nachname.to_lowercase(),
                         sus_count
                     ),
+                    seriennumer: Uuid::new_v4().to_string(),
                 };
                 self.sus_ref_vec.push(sus.clone());
                 klasse.sus.push(sus);
