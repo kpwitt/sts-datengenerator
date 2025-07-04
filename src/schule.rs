@@ -332,7 +332,7 @@ impl Schule {
                 mail: mail.clone(),
                 nachname: String::from(nachname),
                 vorname: String::from(vorname),
-                fakultas: format!("{},{}", fach1, fach2),
+                fakultas: format!("{fach1},{fach2}"),
                 seriennummer: Uuid::new_v4().to_string(),
             });
         }
@@ -376,7 +376,7 @@ impl Schule {
                 }
                 sus_id_liste.push(gen_id);
                 if sus_count > 0 {
-                    println!("Doppelter Name: {} {}, {}", vorname, nachname, gen_id);
+                    println!("Doppelter Name: {vorname} {nachname}, {gen_id}");
                 }
 
                 let sus = SuS {
@@ -413,7 +413,7 @@ impl Schule {
         for stufe in sek_eins {
             for klasse in klassen {
                 self.klassen.push(Klasse {
-                    bezeichnung: format!("{}{}", stufe, klasse),
+                    bezeichnung: format!("{stufe}{klasse}"),
                     max_sus: rand.random_range(25..30),
                     sus: Vec::new(),
                 });

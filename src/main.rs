@@ -13,7 +13,7 @@ fn main() {
     let matches = match opts.parse(&args[1..]) {
         Ok(m) => m,
         Err(f) => {
-            println!("Error: {}", f);
+            println!("Error: {f}");
             process::exit(1);
         }
     };
