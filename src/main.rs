@@ -10,7 +10,7 @@ fn main() {
     let mut opts = Options::new();
     opts.optopt("l", "lul", "Anzahl der Lehrkräfte", "Lehrkräfte");
 
-    let matches = match opts.parse(&args[1..]) {
+    let cmd_args = match opts.parse(&args[1..]) {
         Ok(m) => m,
         Err(f) => {
             println!("Error: {f}");
@@ -18,7 +18,7 @@ fn main() {
         }
     };
 
-    if !matches.opt_present("l") {
+    if !cmd_args.opt_present("l") {
         loop {
             println!("Bitte geben Sie die Anzahl an Lehrkräften ein:");
             let mut guess = String::new();
@@ -34,7 +34,7 @@ fn main() {
             };
         }
     } else {
-        input_lul_count = matches.opt_str("l").unwrap().parse().unwrap();
+        input_lul_count = cmd_args.opt_str("l").unwrap().parse().unwrap();
     }
 
     let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').collect();
