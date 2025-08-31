@@ -97,6 +97,7 @@ impl Schule {
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
         let mut temp_accounts = String::from("");
         let mut jamf_sus_sn = String::from("Vorname;Nachname;Klasse;Seriennummer\n");
+        let mut jamf_accounts = String::from("Vorname;Nachname;Klasse;JAMF (ja/nein/fehlt)");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
@@ -128,7 +129,23 @@ impl Schule {
                 if (self.rand.next_u32() as f64) < (u32::MAX as f64 * 0.01) {
                     temp_accounts.push_str(format!("{}\n", sus.id).as_str());
                 }
-                jamf_sus_sn.push_str(format!("{};{};{};{}\n", sus.vorname, sus.nachname, klasse.bezeichnung, sus.seriennumer).as_str());
+                jamf_sus_sn.push_str(
+                    format!(
+                        "{};{};{};{}\n",
+                        sus.vorname, sus.nachname, klasse.bezeichnung, sus.seriennumer
+                    )
+                    .as_str(),
+                );
+                jamf_accounts.push_str(format!(
+                    "{};{};{};{}",
+                    sus.vorname.as_str(),
+                    sus.nachname.as_str(),
+                    klasse.bezeichnung.as_str(),
+                    match ["5", "6", "7", "8"].contains(&Self::extrahiere_stufe_aus_klasse(klasse.bezeichnung.as_str()).as_str()){
+                        true => "nein",
+                        false => "ja"
+                    }).as_str()
+                );
             }
         }
 
@@ -194,6 +211,10 @@ impl Schule {
             Err(_) => panic!("Fehler beim Schreiben der Datei OhneDV.csv"),
         }
         match fs::write("./iPad-Seriennummers.csv", jamf_sus_sn) {
+            Ok(_) => {}
+            Err(_) => panic!("Fehler beim Schreiben der Datei iPad-Seriennummers.csv"),
+        }
+        match fs::write("./JAMF-Zustimmung.csv", jamf_accounts) {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei iPad-Seriennummers.csv"),
         }
@@ -426,6 +447,18 @@ impl Schule {
                 sus: Vec::new(),
             });
         }
+    }
+
+    fn extrahiere_stufe_aus_klasse(klasse: &str) -> String {
+        let mut res = String::new();
+        if klasse.len() == 0 || klasse.len() > 3 {
+            return String::from("Fehlerhafte Klasse");
+        }else if klasse.len() == 2 {
+            res = klasse.substring(0,1).to_string();
+        }else if klasse.len()==3{
+            res = klasse.substring(0,3).to_string();
+        }
+        res
     }
 }
 
