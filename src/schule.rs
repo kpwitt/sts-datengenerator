@@ -136,15 +136,21 @@ impl Schule {
                     )
                     .as_str(),
                 );
-                jamf_accounts.push_str(format!(
-                    "{};{};{};{}\n",
-                    sus.vorname.as_str(),
-                    sus.nachname.as_str(),
-                    klasse.bezeichnung.as_str(),
-                    match ["5", "6", "7", "8"].contains(&Self::extrahiere_stufe_aus_klasse(klasse.bezeichnung.as_str()).as_str()){
-                        true => "nein",
-                        false => "ja"
-                    }).as_str()
+                jamf_accounts.push_str(
+                    format!(
+                        "{};{};{};{}\n",
+                        sus.vorname.as_str(),
+                        sus.nachname.as_str(),
+                        klasse.bezeichnung.as_str(),
+                        match ["5", "6", "7", "8"].contains(
+                            &Self::extrahiere_stufe_aus_klasse(klasse.bezeichnung.as_str())
+                                .as_str()
+                        ) {
+                            true => "nein",
+                            false => "ja",
+                        }
+                    )
+                    .as_str(),
                 );
             }
         }
@@ -459,10 +465,10 @@ impl Schule {
         let mut res = String::new();
         if klasse.len() == 0 || klasse.len() > 3 {
             return String::from("Fehlerhafte Klasse");
-        }else if klasse.len() == 2 {
-            res = klasse.substring(0,1).to_string();
-        }else if klasse.len()==3{
-            res = klasse.substring(0,3).to_string();
+        } else if klasse.len() == 2 {
+            res = klasse.substring(0, 1).to_string();
+        } else if klasse.len() == 3 {
+            res = klasse.substring(0, 3).to_string();
         }
         res
     }
