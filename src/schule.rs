@@ -463,7 +463,7 @@ impl Schule {
 
     fn extrahiere_stufe_aus_klasse(klasse: &str) -> String {
         let mut res = String::new();
-        if klasse.len() == 0 || klasse.len() > 3 {
+        if klasse.is_empty() || klasse.len() > 3 {
             return String::from("Fehlerhafte Klasse");
         } else if klasse.len() == 2 {
             res = klasse.substring(0, 1).to_string();
