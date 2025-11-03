@@ -97,7 +97,7 @@ impl Schule {
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
         let mut temp_accounts = String::from("");
         let mut jamf_sus_sn = String::from("Vorname;Nachname;Klasse;Seriennummer\n");
-        let mut jamf_accounts = String::from("Vorname;Nachname;Klasse;JAMF (ja/nein/fehlt)");
+        let mut jamf_accounts = String::from("Vorname;Nachname;Klasse;JAMF (ja/nein/fehlt)\n");
 
         for klasse in &self.klassen {
             for sus in &klasse.sus {
