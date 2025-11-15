@@ -5,7 +5,7 @@ use std::{env, io, process};
 mod schule;
 
 fn main() {
-    let input_lul_count;
+    let mut input_lul_count;
     let args: Vec<String> = env::args().collect();
     let mut opts = Options::new();
     opts.optopt("l", "lul", "Anzahl der Lehrkräfte", "Lehrkräfte");
@@ -35,6 +35,10 @@ fn main() {
         }
     } else {
         input_lul_count = cmd_args.opt_str("l").unwrap().parse().unwrap();
+    }
+    if input_lul_count<40{
+        println!("Weniger als 40 lehrkräfte angegeben, setze die Anzahl auf 40");
+        input_lul_count=40;
     }
 
     let nachnamen: Vec<&str> = include_str!("../data/nachnamen.txt").split('\n').collect();

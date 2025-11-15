@@ -403,9 +403,9 @@ impl Schule {
                         sus_count
                     )
                 };
-                let mut gen_id = rand.random_range(120000..150000) as u32;
+                let mut gen_id = rand.random_range(120000..200000) as u32;
                 while sus_id_liste.contains(&gen_id) {
-                    gen_id = rand.random_range(120000..150000);
+                    gen_id = rand.random_range(120000..200000);
                 }
                 sus_id_liste.push(gen_id);
                 if sus_count > 0 {
@@ -441,21 +441,24 @@ impl Schule {
     pub(crate) fn generiere_klassen(&mut self) {
         let sek_eins = ["5", "6", "7", "8", "9", "10"];
         let sek_zwei = ["EF", "Q1", "Q2"];
-        let klassen = ["a", "b", "c", "d", "e", "f"];
+        let moegliche_klassen = ["a", "b", "c", "d", "e", "f"];
+        let klassen= moegliche_klassen.get(0..(self.anzahl_lul/27) as usize).unwrap();
         let mut rand = rand::rng();
         for stufe in sek_eins {
             for klasse in klassen {
                 self.klassen.push(Klasse {
                     bezeichnung: format!("{stufe}{klasse}"),
-                    max_sus: rand.random_range(25..30),
+                    max_sus: rand.random_range(20..30),
                     sus: Vec::new(),
                 });
             }
         }
+        let lower_bound=(self.anzahl_lul as f64*1.4) as u32;
+        let upper_bound=(self.anzahl_lul as f64*1.7) as u32;
         for stufe in sek_zwei {
             self.klassen.push(Klasse {
                 bezeichnung: stufe.to_string(),
-                max_sus: rand.random_range(225..275),
+                max_sus: rand.random_range(lower_bound..upper_bound),
                 sus: Vec::new(),
             });
         }
