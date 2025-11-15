@@ -37,7 +37,7 @@ fn main() {
         input_lul_count = cmd_args.opt_str("l").unwrap().parse().unwrap();
     }
     if input_lul_count<40{
-        println!("Weniger als 40 lehrkräfte angegeben, setze die Anzahl auf 40");
+        println!("Weniger als 40 Lehrkräfte angegeben, setze die Anzahl auf 40");
         input_lul_count=40;
     }
 
