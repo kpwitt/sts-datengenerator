@@ -91,7 +91,8 @@ impl Schule {
         );
         let mut aixsus = String::from("Referenz-Id;Anmeldename;E-Mail\n");
         let mut lehrkraft = String::from("firstname;lastname;idnumber;username;fakultas;email;serialnumber\n");
-        let mut kurse = String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs|Abschnitt\n");
+        let mut kurse = Vec::new();
+        kurse.push(String::from("Vorname|Nachname|Fach|Fachlehrer|Kursart|Kurs|Abschnitt"));
         let mut eltern =
             String::from("Schüler-Klasse;Schüler-Nachname;Schüler-Vorname;2. Person: E-Mail\n");
         let mut zweitaccounts = String::from("Interne ID-Nummer\n");
@@ -173,9 +174,9 @@ impl Schule {
 
         for kurs in &self.kurse {
             for sus in &kurs.sus {
-                kurse.push_str(
+                kurse.push(
                     format!(
-                        "{}|{}#{}|{}|{}|{}|{}|{}\n",
+                        "{}|{}#{}|{}|{}|{}|{}|{}",
                         sus.vorname,
                         sus.nachname,
                         self.get_sus_aus_klasse(&self.klassen, &sus.id),
@@ -188,8 +189,7 @@ impl Schule {
                             String::from("")
                         },
                         kurs.abschnitt
-                    )
-                    .as_str(),
+                    ),
                 );
             }
         }
@@ -202,7 +202,8 @@ impl Schule {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei lul.csv"),
         }
-        match fs::write("./kurse.csv", kurse) {
+        kurse[1..].sort();
+        match fs::write("./kurse.csv", kurse.join("\n").as_str()) {
             Ok(_) => {}
             Err(_) => panic!("Fehler beim Schreiben der Datei kurse.csv"),
         }
